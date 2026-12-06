@@ -1,0 +1,97 @@
+---
+// Friendly robot mascot: eyes follow the cursor, waves, blinks, floats.
+// Clicking it opens the chat widget.
+---
+<button class="rb" id="rb" type="button" aria-label="Open chat with Mohammed's assistant">
+  <span class="rb-bubble" id="rb-bubble" aria-hidden="true">Hi! Ask me anything 👋</span>
+  <svg class="rb-svg" viewBox="0 0 120 150" width="120" height="150" aria-hidden="true">
+    <defs>
+      <linearGradient id="rbHead" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#5b8cff"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+      <linearGradient id="rbBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3d5fd0"/><stop offset="1" stop-color="#2a1f7a"/></linearGradient>
+      <filter id="rbGlow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+    </defs>
+    <ellipse class="rb-shadow" cx="60" cy="144" rx="26" ry="4" fill="#000" opacity=".35"/>
+    <g class="rb-float">
+      <!-- antenna -->
+      <line x1="60" y1="24" x2="60" y2="11" stroke="#8aa4e8" stroke-width="3" stroke-linecap="round"/>
+      <circle class="rb-tip" cx="60" cy="8" r="5" fill="#38e1ff" filter="url(#rbGlow)"/>
+      <!-- ears -->
+      <rect x="14" y="44" width="9" height="20" rx="4" fill="#2a1f7a"/>
+      <rect x="97" y="44" width="9" height="20" rx="4" fill="#2a1f7a"/>
+      <!-- head -->
+      <rect x="22" y="24" width="76" height="58" rx="24" fill="url(#rbHead)"/>
+      <rect x="30" y="33" width="60" height="40" rx="17" fill="#0a1124"/>
+      <g class="rb-eyes" id="rb-eyes">
+        <ellipse class="rb-eye" cx="47" cy="51" rx="6.5" ry="8" fill="#38e1ff" filter="url(#rbGlow)"/>
+        <ellipse class="rb-eye" cx="73" cy="51" rx="6.5" ry="8" fill="#38e1ff" filter="url(#rbGlow)"/>
+      </g>
+      <path d="M52 65 Q60 71 68 65" stroke="#38e1ff" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+      <!-- body -->
+      <rect x="34" y="86" width="52" height="42" rx="16" fill="url(#rbBody)"/>
+      <circle class="rb-core" cx="60" cy="107" r="6" fill="#38e1ff" filter="url(#rbGlow)"/>
+      <!-- left arm -->
+      <rect x="22" y="92" width="11" height="28" rx="5.5" fill="#5b8cff"/>
+      <!-- waving arm -->
+      <g class="rb-wave">
+        <rect x="87" y="90" width="11" height="28" rx="5.5" fill="#5b8cff"/>
+        <circle cx="92.5" cy="120" r="6" fill="#8aa4e8"/>
+      </g>
+      <!-- feet -->
+      <rect x="40" y="128" width="14" height="8" rx="4" fill="#2a1f7a"/>
+      <rect x="66" y="128" width="14" height="8" rx="4" fill="#2a1f7a"/>
+    </g>
+  </svg>
+</button>
+
+<script>
+  const rb = document.getElementById("rb") as HTMLButtonElement | null;
+  const eyes = document.getElementById("rb-eyes") as unknown as SVGGElement | null;
+  const bubble = document.getElementById("rb-bubble");
+  if (rb && eyes) {
+    // Eyes follow the cursor
+    window.addEventListener("pointermove", (e) => {
+      const r = rb.getBoundingClientRect();
+      const dx = e.clientX - (r.left + r.width / 2);
+      const dy = e.clientY - (r.top + r.height / 2);
+      const d = Math.hypot(dx, dy) || 1;
+      const k = Math.min(d / 160, 1);
+      eyes.style.transform = `translate(${(dx / d) * 4 * k}px, ${(dy / d) * 3 * k}px)`;
+    }, { passive: true });
+
+    // Greeting bubble: appears after a moment, hides after a while
+    const show = () => bubble?.classList.add("on");
+    const hide = () => bubble?.classList.remove("on");
+    setTimeout(show, 2200);
+    setTimeout(hide, 10000);
+    rb.addEventListener("mouseenter", show);
+
+    rb.addEventListener("click", () => {
+      hide();
+      (document.getElementById("cw-open") as HTMLButtonElement | null)?.click();
+    });
+  }
+</script>
+
+<style is:global>
+.rb{position:absolute;right:-8px;bottom:-22px;z-index:4;background:none;border:0;padding:0;cursor:pointer;width:120px;height:150px}
+.rb-svg{display:block;overflow:visible;transition:transform .25s}
+.rb:hover .rb-svg{transform:scale(1.08) rotate(-3deg)}
+.rb:focus-visible{outline:2px solid var(--cyan,#38e1ff);outline-offset:6px;border-radius:16px}
+.rb-float{animation:rbfloat 4s ease-in-out infinite}
+.rb-shadow{transform-box:fill-box;transform-origin:center;animation:rbshadow 4s ease-in-out infinite}
+@keyframes rbfloat{50%{transform:translateY(-9px)}}
+@keyframes rbshadow{50%{transform:scale(.8);opacity:.2}}
+.rb-eye{transform-box:fill-box;transform-origin:center;animation:rbblink 5s infinite}
+@keyframes rbblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.rb-eyes{transition:transform .12s ease-out}
+.rb-tip{animation:rbtip 1.6s ease-in-out infinite}
+.rb-core{animation:rbtip 2.2s ease-in-out infinite}
+@keyframes rbtip{50%{opacity:.35}}
+.rb-wave{transform-box:fill-box;transform-origin:50% 8%;animation:rbwave 5s ease-in-out infinite}
+@keyframes rbwave{0%,40%,100%{transform:rotate(0)}8%{transform:rotate(-55deg)}14%{transform:rotate(-15deg)}20%{transform:rotate(-55deg)}26%{transform:rotate(-15deg)}32%{transform:rotate(-55deg)}}
+.rb-bubble{position:absolute;right:62px;top:-14px;white-space:nowrap;background:#fff;color:#0a0f1c;font:600 12px Inter,system-ui,sans-serif;padding:8px 12px;border-radius:12px 12px 2px 12px;box-shadow:0 10px 30px #00000066;opacity:0;transform:translateY(8px) scale(.95);transform-origin:bottom right;transition:.3s;pointer-events:none}
+.rb-bubble.on{opacity:1;transform:none}
+.cw.is-open ~ * .rb,.rb[hidden]{display:none}
+@media(max-width:600px){.rb{width:90px;height:112px;right:-4px;bottom:-14px}.rb-svg{width:90px;height:112px}.rb-bubble{right:48px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.rb *{animation:none!important}}
+</style>
