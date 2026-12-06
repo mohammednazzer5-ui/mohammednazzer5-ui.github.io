@@ -1,0 +1,74 @@
+---
+// Recommendations section.
+// HOW TO USE:
+//  1. Paste each person's REAL recommendation (with their permission) into `quote`.
+//  2. Put their photo in /public/images/ and set `photo` (e.g. "/images/milton.jpg").
+//     No photo yet? Leave it "" and initials are shown instead.
+// A card only appears once its `quote` is filled in.
+const recommendations = [
+  {
+    name: "Milton J Lancer",
+    title: "Founder, Immanuel USA",
+    photo: "",
+    quote: ""
+  },
+  {
+    name: "Scott Altmayer",
+    title: "Nuclear Scientist, USA",
+    photo: "",
+    quote: ""
+  }
+  // Add a third person here:
+  // { name: "Full Name", title: "Role, Company", photo: "", quote: "" }
+];
+
+const items = recommendations
+  .filter((r) => r.quote.trim().length > 0)
+  .map((r) => ({
+    ...r,
+    initials: r.name.split(/\s+/).map((w) => w[0]).slice(0, 2).join("").toUpperCase()
+  }));
+---
+{items.length > 0 && (
+  <section class="section rec-section" id="recommendations">
+    <div class="wrap">
+      <div class="section-label reveal"><span>05</span> RECOMMENDATIONS</div>
+      <div class="section-heading-row reveal">
+        <h2>Kind words from <span class="grad">people I've worked with.</span></h2>
+      </div>
+      <div class="rec-grid">
+        {items.map((r, i) => (
+          <figure class={`rec-card reveal d${i % 4}`}>
+            <span class="rec-mark" aria-hidden="true">“</span>
+            <div class="rec-photo">
+              {r.photo
+                ? <img src={r.photo} alt={`Photo of ${r.name}`} loading="lazy" />
+                : <span aria-hidden="true">{r.initials}</span>}
+            </div>
+            <blockquote>{r.quote}</blockquote>
+            <figcaption>
+              <b>- {r.name}</b>
+              <span>{r.title}</span>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<style is:global>
+.rec-section{padding-block:112px}
+.rec-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.rec-card{position:relative;margin:0;padding:30px 28px 28px;border-radius:18px;color:#fff;overflow:hidden;
+  background:linear-gradient(145deg,#0a5ce6,#0846b8);box-shadow:0 20px 50px #0a5ce633;transition:transform .3s,box-shadow .3s;display:flex;flex-direction:column}
+.rec-card:hover{transform:translateY(-6px);box-shadow:0 28px 60px #0a5ce655}
+.rec-mark{display:block;font-family:Georgia,serif;font-size:110px;line-height:.8;height:56px;color:#8fb8ff;opacity:.85}
+.rec-photo{position:absolute;top:22px;right:22px;width:78px;height:78px;border-radius:50%;border:4px solid #fff;overflow:hidden;background:#0a1124;display:grid;place-items:center;box-shadow:0 8px 20px #00000044}
+.rec-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.rec-photo span{font:700 22px "Space Grotesk",sans-serif;color:#8fb8ff}
+.rec-card blockquote{margin:44px 0 22px;font-size:17px;line-height:1.65;font-weight:500;flex:1}
+.rec-card figcaption b{display:block;font:700 17px "Space Grotesk",Inter,sans-serif}
+.rec-card figcaption span{font-size:13.5px;font-weight:500;color:#d6e4ff}
+@media(max-width:600px){.rec-section{padding-block:78px}.rec-grid{grid-template-columns:1fr}.rec-photo{width:64px;height:64px}}
+</style>
