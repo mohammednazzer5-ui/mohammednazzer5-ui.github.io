@@ -79,12 +79,16 @@
     const chat = () => document.getElementById("cw");
 
     // Where the robot wants to be right now
-    function target() {
+    function target(now: number) {
       const r = anchor!.getBoundingClientRect();
       const inHero = r.top < window.innerHeight - 40 && r.bottom > 90;
-      if (inHero) return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, s: 1 };
+      if (inHero) return { cx: r.left + r.width / 2, cy: r.top + r.height / 2, s: 1, docked: false };
       const ds = window.innerWidth < 600 ? 0.62 : 0.72;
-      return { cx: window.innerWidth - 16 - (W / 2) * ds, cy: window.innerHeight - 150 - (H / 2) * ds, s: ds };
+      // Slow patrol: drifts left and right across the screen (one full lap every ~18s)
+      const margin = 16 + (W / 2) * ds;
+      const span = window.innerWidth - margin * 2;
+      const wave = reduce ? 1 : 0.5 + 0.5 * Math.sin((now / 1000) * ((Math.PI * 2) / 18) + 1.2);
+      return { cx: margin + span * wave, cy: window.innerHeight - 150 - (H / 2) * ds, s: ds, docked: true };
     }
 
     window.addEventListener("scroll", () => {
@@ -96,14 +100,16 @@
     }, { passive: true });
 
     function frame(now: number) {
-      const t = target();
-      const k = reduce ? 1 : 0.09;          // follow with a springy lag
+      const t = target(now);
+      const k = reduce ? 1 : t.docked ? 0.045 : 0.09;   // slow, floaty flight
       // Jetpack boost: lift off a little while scrolling, settle back when idle
       const liftT = reduce ? 0 : Math.min(Math.abs(vel) * 1.5, 45);
       lift += (liftT - lift) * 0.15;
       const tx = t.cx - W / 2, ty = t.cy - H / 2 - lift;
       if (first) { x = tx; y = ty; s = t.s; first = false; }
+      const px = x;
       x += (tx - x) * k; y += (ty - y) * k; s += (t.s - s) * k;
+      const hv = x - px;                    // horizontal speed
 
       // When scrolling stops, ease the spin back to facing front
       if (!reduce && now - lastScroll > 140) {
@@ -112,11 +118,11 @@
         vel *= 0.9;
       }
       // Lean in the scroll direction
-      const wantTilt = Math.max(-14, Math.min(14, vel * 0.5));
+      const wantTilt = Math.max(-18, Math.min(18, vel * 0.5 + hv * 2.2));
       tilt += (wantTilt - tilt) * 0.15;
 
       // Flames grow with scroll speed
-      thr += ((0.5 + Math.min(Math.abs(vel) * 0.1, 1.4)) - thr) * 0.2;
+      thr += ((0.5 + Math.min(Math.abs(vel) * 0.1, 1.4) + Math.min(Math.abs(hv) * 0.3, 0.5)) - thr) * 0.2;
       rb!.style.setProperty("--thrust", thr.toFixed(2));
 
       rb!.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
@@ -145,6 +151,15 @@
     setTimeout(hide, 10000);
     rb.addEventListener("mouseenter", show);
 
+    // Blink: random single and double blinks
+    const blinkOnce = () => { eyes.classList.add("blink"); setTimeout(() => eyes.classList.remove("blink"), 130); };
+    const blinkLoop = () => {
+      blinkOnce();
+      if (Math.random() < 0.25) setTimeout(blinkOnce, 280);
+      setTimeout(blinkLoop, 1800 + Math.random() * 2800);
+    };
+    setTimeout(blinkLoop, 1500);
+
     rb.addEventListener("click", () => {
       hide();
       (document.getElementById("cw-open") as HTMLButtonElement | null)?.click();
@@ -168,8 +183,8 @@
 .rb-sp{opacity:0;animation:rbsp .8s linear infinite}
 @keyframes rbsp{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(28px)}}
 @keyframes rbfloat{50%{transform:translateY(-9px)}}
-.rb-eye{transform-box:fill-box;transform-origin:center;animation:rbblink 5s infinite}
-@keyframes rbblink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}
+.rb-eye{transform-box:fill-box;transform-origin:center;transition:transform .07s}
+.rb-eyes.blink .rb-eye{transform:scaleY(.08)}
 .rb-eyes{transition:transform .12s ease-out}
 .rb-tip{animation:rbtip 1.6s ease-in-out infinite}
 .rb-core{animation:rbtip 2.2s ease-in-out infinite}
