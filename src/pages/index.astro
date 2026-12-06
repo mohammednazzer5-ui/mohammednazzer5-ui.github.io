@@ -1,5 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import ChatWidget from "../components/ChatWidget.astro";
 
 const skills = {
   Frontend: ["JavaScript", "TypeScript", "React", "Next.js", "Tailwind CSS", "Astro"],
@@ -250,6 +251,7 @@ const liveCount = 4;
       <a href="#home">BACK TO TOP ↑</a>
     </div>
   </footer>
+  <ChatWidget />
 </BaseLayout>
 
 <script>
