@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import ChatWidget from "../components/ChatWidget.astro";
 import RobotMascot from "../components/RobotMascot.astro";
+import Testimonials from "../components/Testimonials.astro";
 
 const skills = {
   Frontend: ["JavaScript", "TypeScript", "React", "Next.js", "Tailwind CSS", "Astro"],
@@ -228,10 +229,12 @@ const liveCount = 4;
       </div>
     </section>
 
+    <Testimonials />
+
     <section class="contact-section" id="contact">
       <div class="aurora small" aria-hidden="true"><i></i><i></i></div>
       <div class="wrap contact-inner">
-        <div class="section-label"><span>05</span> GET IN TOUCH</div>
+        <div class="section-label"><span>06</span> GET IN TOUCH</div>
         <p class="contact-kicker">HAVE A PROJECT OR OPPORTUNITY?</p>
         <h2 class="reveal">Let's build something<br /><span class="grad">that matters.</span></h2>
         <a class="contact-email" href="mailto:mnazzer@gmail.com">mnazzer@gmail.com <span>↗</span></a>
