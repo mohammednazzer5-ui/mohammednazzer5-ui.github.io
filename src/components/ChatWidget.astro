@@ -1,0 +1,249 @@
+---
+// ⚠️ SET THIS: your WhatsApp number in international format, digits only.
+// Example: UAE number +971 50 123 4567  ->  "971501234567"
+const WHATSAPP_NUMBER = "971XXXXXXXXX";
+const EMAIL = "mnazzer@gmail.com";
+---
+<div class="cw" id="cw" data-wa={WHATSAPP_NUMBER} data-email={EMAIL}>
+  <a class="cw-wa-fab" id="cw-wa" href="#" target="_blank" rel="noreferrer" aria-label="Chat with Mohammed on WhatsApp">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>
+  </a>
+
+  <button class="cw-launcher" id="cw-open" aria-label="Open chat assistant" aria-expanded="false" aria-controls="cw-panel">
+    <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span class="cw-ping" aria-hidden="true"></span>
+  </button>
+
+  <section class="cw-panel" id="cw-panel" role="dialog" aria-label="Chat with Mohammed's assistant" hidden>
+    <header class="cw-head">
+      <div class="cw-avatar">MN</div>
+      <div class="cw-title"><b>Mohammed's Assistant</b><span><i></i> Replies instantly</span></div>
+      <a class="cw-head-wa" id="cw-head-wa" href="#" target="_blank" rel="noreferrer">WhatsApp ↗</a>
+      <button class="cw-close" id="cw-close" aria-label="Close chat">✕</button>
+    </header>
+    <div class="cw-log" id="cw-log" aria-live="polite"></div>
+    <div class="cw-chips" id="cw-chips"></div>
+    <form class="cw-form" id="cw-form" autocomplete="off">
+      <input id="cw-input" type="text" placeholder="Ask about my work…" maxlength="400" aria-label="Type your message" />
+      <button type="submit" aria-label="Send">➤</button>
+    </form>
+  </section>
+</div>
+
+<script>
+  const root = document.getElementById("cw") as HTMLElement;
+  const num = (root.dataset.wa || "").replace(/\D/g, "");
+  const email = root.dataset.email || "";
+  const wa = (text = "Hi Mohammed, I found your portfolio and would like to talk.") =>
+    `https://wa.me/${num}?text=${encodeURIComponent(text)}`;
+
+  const $ = (id: string) => document.getElementById(id) as HTMLElement;
+  const panel = $("cw-panel"), log = $("cw-log"), chips = $("cw-chips"), launcher = $("cw-open");
+  const input = $("cw-input") as HTMLInputElement, form = $("cw-form");
+  ($("cw-wa") as HTMLAnchorElement).href = wa();
+  ($("cw-head-wa") as HTMLAnchorElement).href = wa();
+
+  type Link = { label: string; href: string; wa?: boolean };
+  type Reply = { text: string; links?: Link[] };
+
+  const projectLinks: Link[] = [
+    { label: "TasteRank ↗", href: "https://tasterank-tau.vercel.app/" },
+    { label: "TaskVault ↗", href: "https://taskvault-mcxh.onrender.com/" },
+    { label: "Shoply ↗", href: "https://shoply-ecommerce-1.onrender.com/" },
+    { label: "Immanuel USA ↗", href: "https://immanuelusa.org/" }
+  ];
+
+  const intents: { test: RegExp; reply: Reply }[] = [
+    { test: /\b(hi|hello|hey|hola|salam|good (morning|evening|afternoon))\b/i,
+      reply: { text: "Hi there! 👋 I can tell you about Mohammed's projects, skills and experience, or connect you with him directly on WhatsApp." } },
+    { test: /tasterank|taste rank|restaurant|rewards?/i,
+      reply: { text: "TasteRank is a restaurant rating and rewards platform: diners find partner offers, rate restaurants and earn points toward free food vouchers. It has rankings, a points wallet and restaurant onboarding.",
+        links: [{ label: "Live site ↗", href: "https://tasterank-tau.vercel.app/" }, { label: "Code ↗", href: "https://github.com/mohammednazzer5-ui/tasterank" }] } },
+    { test: /taskvault|task manager|jwt|flask/i,
+      reply: { text: "TaskVault is a full-stack task manager with JWT authentication, role-based admin access, strict data isolation, automated tests and Docker support. Built with Flask, SQLite and vanilla JavaScript.",
+        links: [{ label: "Live demo ↗", href: "https://taskvault-mcxh.onrender.com/" }, { label: "Code ↗", href: "https://github.com/mohammednazzer5-ui/taskvault" }] } },
+    { test: /shoply|e-?commerce|store|shop/i,
+      reply: { text: "Shoply is an e-commerce storefront sample showing a product-browsing and shopping experience, deployed online so you can try it.",
+        links: [{ label: "Live demo ↗", href: "https://shoply-ecommerce-1.onrender.com/" }] } },
+    { test: /immanuel|ministry|bible|lms|learning|course|student/i,
+      reply: { text: "Immanuel USA is a ministry website and online learning portal for free Bible courses, with student registration, course access and assignment workflows. Built with PHP, MySQL and JavaScript.",
+        links: [{ label: "Live site ↗", href: "https://immanuelusa.org/" }] } },
+    { test: /auditforge|audit/i,
+      reply: { text: "AuditForge is a web-based concept for structured website and digital-business audits that presents findings in a clear, client-friendly format. It's still in development (Astro, Tailwind, Firebase).",
+        links: [{ label: "View project ↗", href: "https://auditforge-e62e6.web.app/" }] } },
+    { test: /project|portfolio|work|built|demo|example/i,
+      reply: { text: "Here are Mohammed's live projects. Ask me about any of them for details:", links: projectLinks } },
+    { test: /skill|stack|tech|language|framework|php|python|react|next|javascript|typescript|mysql|aws|docker/i,
+      reply: { text: "Mohammed works with PHP, MySQL, JavaScript, TypeScript, Python (Flask), React, Next.js, Tailwind CSS and Node.js. On the infrastructure side: REST APIs, JWT auth, AWS, Docker and GitHub Actions CI/CD." } },
+    { test: /experience|years|background|about|who are|freelanc/i,
+      reply: { text: "Mohammed is a freelance Full-Stack Developer with 5 years of experience (since Feb 2021), building responsive websites, database-driven apps, admin dashboards and learning management systems, including deployment and troubleshooting." } },
+    { test: /educat|degree|study|university|master|bachelor/i,
+      reply: { text: "Mohammed holds an Associate Degree in Business Administration (University of the People, 2019) and a Bachelor's in Biblical Studies (2023), and is currently pursuing a Master's in Biblical Studies at the University of Christian Studies and Seminary." } },
+    { test: /where|location|based|uae|dubai|remote|timezone/i,
+      reply: { text: "Mohammed is based in the UAE and is open to remote opportunities." } },
+    { test: /github|code|repo/i,
+      reply: { text: "You can browse his code on GitHub:", links: [{ label: "GitHub ↗", href: "https://github.com/mohammednazzer5-ui" }] } },
+    { test: /price|pricing|cost|quote|rate|budget|how much/i,
+      reply: { text: "Pricing depends on scope, so Mohammed gives a custom quote. Send him a quick description of what you need on WhatsApp and he'll get back to you.",
+        links: [{ label: "Ask for a quote on WhatsApp", href: wa("Hi Mohammed, I'd like a quote for a project. Here's what I need: "), wa: true }] } },
+    { test: /hire|available|availability|freelance|opportunit|job|contract/i,
+      reply: { text: "Yes, Mohammed is available for select opportunities, both freelance projects and remote roles. Want to send him a message?",
+        links: [{ label: "Message on WhatsApp", href: wa("Hi Mohammed, I'd like to discuss an opportunity."), wa: true }] } },
+    { test: /email|mail/i,
+      reply: { text: `You can email Mohammed at ${email}.`, links: [{ label: "Send email ↗", href: `mailto:${email}` }] } },
+    { test: /whatsapp|contact|reach|call|talk|phone/i,
+      reply: { text: "The fastest way to reach Mohammed is WhatsApp. Tap below, or type \"message\" and I'll help you write one.",
+        links: [{ label: "Open WhatsApp", href: wa(), wa: true }] } },
+    { test: /thank|thanks|great|awesome|cool/i,
+      reply: { text: "You're welcome! Anything else you'd like to know?" } }
+  ];
+
+  const chipList = ["Projects", "Skills", "Experience", "Pricing", "Send a message"];
+
+  let mode: "chat" | "name" | "msg" = "chat";
+  let visitor = "";
+  let greeted = false;
+
+  const scroll = () => { log.scrollTop = log.scrollHeight; };
+
+  function addMsg(text: string, who: "bot" | "me", links?: Link[]) {
+    const d = document.createElement("div");
+    d.className = `cw-msg cw-${who}`;
+    d.textContent = text;
+    if (links?.length) {
+      const row = document.createElement("div");
+      row.className = "cw-links";
+      links.forEach((l) => {
+        const a = document.createElement("a");
+        a.href = l.href; a.target = "_blank"; a.rel = "noreferrer";
+        a.textContent = l.label;
+        if (l.wa) a.className = "cw-wa-btn";
+        row.appendChild(a);
+      });
+      d.appendChild(row);
+    }
+    log.appendChild(d);
+    scroll();
+  }
+
+  function botSay(r: Reply, delay = 550) {
+    const t = document.createElement("div");
+    t.className = "cw-msg cw-bot cw-typing";
+    t.innerHTML = "<i></i><i></i><i></i>";
+    log.appendChild(t); scroll();
+    setTimeout(() => { t.remove(); addMsg(r.text, "bot", r.links); }, delay);
+  }
+
+  function handle(raw: string) {
+    const text = raw.trim();
+    if (!text) return;
+    addMsg(text, "me");
+
+    if (mode === "name") {
+      visitor = text.slice(0, 60);
+      mode = "msg";
+      return botSay({ text: `Nice to meet you, ${visitor}! What would you like to tell Mohammed?` });
+    }
+    if (mode === "msg") {
+      mode = "chat";
+      const full = `Hi Mohammed, I'm ${visitor}. ${text}\n\n(Sent from your portfolio)`;
+      return botSay({
+        text: "Perfect. Tap the button to send this to Mohammed on WhatsApp. It opens with your message ready, you just press send.",
+        links: [{ label: "Send on WhatsApp", href: wa(full), wa: true }]
+      });
+    }
+
+    if (/^(send a )?(message|msg)\b|leave a message|write to|send (him|mohammed)/i.test(text)) {
+      mode = "name";
+      return botSay({ text: "Happy to help! First, what's your name?" });
+    }
+
+    const hit = intents.find((i) => i.test.test(text));
+    if (hit) return botSay(hit.reply);
+
+    botSay({
+      text: "I'm not sure I can answer that well, but Mohammed can. Send your question to him on WhatsApp:",
+      links: [{ label: "Send my question", href: wa(`Hi Mohammed, I have a question: ${text}`), wa: true }]
+    });
+  }
+
+  chipList.forEach((c) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = c;
+    b.addEventListener("click", () => handle(c === "Send a message" ? "message" : c));
+    chips.appendChild(b);
+  });
+
+  function open() {
+    panel.hidden = false;
+    requestAnimationFrame(() => panel.classList.add("open"));
+    launcher.setAttribute("aria-expanded", "true");
+    root.classList.add("is-open");
+    if (!greeted) {
+      greeted = true;
+      botSay({ text: "Hi, I'm Mohammed's assistant 👋 Ask me about his projects, skills or availability, or message him directly on WhatsApp." }, 350);
+    }
+    setTimeout(() => input.focus(), 200);
+  }
+  function close() {
+    panel.classList.remove("open");
+    launcher.setAttribute("aria-expanded", "false");
+    root.classList.remove("is-open");
+    setTimeout(() => { panel.hidden = true; }, 220);
+    launcher.focus();
+  }
+
+  launcher.addEventListener("click", () => (panel.hidden ? open() : close()));
+  $("cw-close").addEventListener("click", close);
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !panel.hidden) close(); });
+  form.addEventListener("submit", (e) => { e.preventDefault(); const v = input.value; input.value = ""; handle(v); });
+</script>
+
+<style is:global>
+.cw{--cw-blue:var(--blue,#5b8cff);--cw-cyan:var(--cyan,#38e1ff);position:fixed;right:20px;bottom:20px;z-index:70;font-family:Inter,system-ui,sans-serif;display:flex;flex-direction:column;align-items:flex-end;gap:12px;padding-bottom:env(safe-area-inset-bottom,0px)}
+.cw button{font-family:inherit;cursor:pointer}
+.cw-launcher,.cw-wa-fab{width:56px;height:56px;border-radius:50%;border:0;display:grid;place-items:center;color:#fff;box-shadow:0 10px 30px #00000066;transition:transform .2s,box-shadow .2s;position:relative}
+.cw-launcher{background:linear-gradient(135deg,var(--cw-blue),#7c3aed)}
+.cw-wa-fab{background:#25d366;width:50px;height:50px}
+.cw-launcher:hover,.cw-wa-fab:hover{transform:translateY(-3px) scale(1.05)}
+.cw-ping{position:absolute;top:2px;right:2px;width:12px;height:12px;border-radius:50%;background:#22c55e;border:2px solid #0a0f1c}
+.cw-ping::after{content:"";position:absolute;inset:-2px;border-radius:50%;border:2px solid #22c55e;animation:cwping 1.8s infinite}
+@keyframes cwping{to{transform:scale(2.2);opacity:0}}
+.cw.is-open .cw-wa-fab{display:none}
+.cw-panel{width:min(380px,calc(100vw - 32px));height:min(560px,calc(100vh - 120px));display:flex;flex-direction:column;background:#0e1527;border:1px solid #ffffff1c;border-radius:18px;box-shadow:0 30px 80px #000000aa,0 0 60px #5b8cff22;overflow:hidden;opacity:0;transform:translateY(14px) scale(.97);transform-origin:bottom right;transition:opacity .22s,transform .22s}
+.cw-panel[hidden]{display:none}
+.cw-panel.open{opacity:1;transform:none}
+.cw-head{display:flex;align-items:center;gap:10px;padding:14px;background:linear-gradient(120deg,#1a2a55,#2a1f5c);border-bottom:1px solid #ffffff14}
+.cw-avatar{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--cw-blue),#7c3aed);display:grid;place-items:center;font:700 12px "Space Grotesk",sans-serif;color:#fff;flex:none}
+.cw-title{display:flex;flex-direction:column;line-height:1.3;min-width:0;flex:1}
+.cw-title b{font:600 14px "Space Grotesk",sans-serif;color:#fff}
+.cw-title span{font-size:11px;color:#a9b6d3;display:flex;align-items:center;gap:6px}
+.cw-title i{width:7px;height:7px;border-radius:50%;background:#22c55e}
+.cw-head-wa{font-size:11px;font-weight:600;color:#fff;background:#25d366;padding:7px 10px;border-radius:8px;white-space:nowrap}
+.cw-head-wa:hover{filter:brightness(1.1)}
+.cw-close{background:none;border:0;color:#a9b6d3;font-size:16px;padding:6px}
+.cw-close:hover{color:#fff}
+.cw-log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth}
+.cw-msg{max-width:86%;padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.55;word-wrap:break-word;white-space:pre-wrap;animation:cwin .25s ease}
+@keyframes cwin{from{opacity:0;transform:translateY(6px)}}
+.cw-bot{align-self:flex-start;background:#18233f;color:#dbe4f7;border-bottom-left-radius:4px}
+.cw-me{align-self:flex-end;background:linear-gradient(120deg,var(--cw-blue),#7c3aed);color:#fff;border-bottom-right-radius:4px}
+.cw-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cw-links a{font-size:12px;font-weight:600;padding:7px 11px;border-radius:8px;border:1px solid #ffffff2a;color:var(--cw-cyan);background:#ffffff08;transition:.2s}
+.cw-links a:hover{background:#ffffff14;border-color:var(--cw-cyan)}
+.cw-links a.cw-wa-btn{background:#25d366;border-color:#25d366;color:#fff}
+.cw-typing{display:flex;gap:4px;padding:13px 14px}
+.cw-typing i{width:6px;height:6px;border-radius:50%;background:#7d8aa5;animation:cwdot 1s infinite}
+.cw-typing i:nth-child(2){animation-delay:.15s}.cw-typing i:nth-child(3){animation-delay:.3s}
+@keyframes cwdot{40%{transform:translateY(-4px);background:#fff}}
+.cw-chips{display:flex;gap:6px;padding:0 14px 10px;overflow-x:auto;scrollbar-width:none}
+.cw-chips::-webkit-scrollbar{display:none}
+.cw-chips button{flex:none;font-size:12px;font-weight:500;padding:6px 12px;border-radius:99px;background:transparent;border:1px solid #ffffff26;color:#c3cfe8;transition:.2s}
+.cw-chips button:hover{background:var(--cw-blue);border-color:var(--cw-blue);color:#fff}
+.cw-form{display:flex;gap:8px;padding:12px;border-top:1px solid #ffffff12;background:#0b1224}
+.cw-form input{flex:1;min-width:0;background:#141e38;border:1px solid #ffffff18;border-radius:10px;padding:11px 13px;color:#fff;font:inherit;font-size:16px;outline:none}
+.cw-form input:focus{border-color:var(--cw-blue)}
+.cw-form button{width:42px;border:0;border-radius:10px;background:linear-gradient(135deg,var(--cw-blue),#7c3aed);color:#fff;font-size:15px}
+@media(max-width:480px){.cw{right:12px;bottom:12px}.cw-panel{height:min(78vh,560px)}}
+@media(prefers-reduced-motion:reduce){.cw *{animation:none!important;transition:none!important}}
+</style>
